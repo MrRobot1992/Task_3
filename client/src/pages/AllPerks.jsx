@@ -29,8 +29,8 @@ export default function AllPerks() {
  * useEffect Hook #2: Auto-search on Input Change
 
 */
-
   
+  // Effect: compute unique merchants whenever perks change
   useEffect(() => {
     // Extract all merchant names from perks array
     const merchants = perks
@@ -46,6 +46,26 @@ export default function AllPerks() {
     
     // This effect depends on [perks], so it re-runs whenever perks changes
   }, [perks]) // Dependency: re-run when perks array changes
+
+
+  // Effect #1: Initial data loading when component mounts
+  useEffect(() => {
+    loadAllPerks()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+
+  // Effect #2: Auto-search when searchQuery or merchantFilter changes (debounced)
+  useEffect(() => {
+    // Debounce so we don't spam the API while user types
+    const t = setTimeout(() => {
+      loadAllPerks()
+    }, 500)
+
+    return () => clearTimeout(t)
+    // Intentionally not including loadAllPerks in deps to avoid re-creating it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, merchantFilter])
 
   
   async function loadAllPerks() {
@@ -136,7 +156,8 @@ export default function AllPerks() {
                 type="text"
                 className="input"
                 placeholder="Enter perk name..."
-                
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
               />
               <p className="text-xs text-zinc-500 mt-1">
                 Auto-searches as you type, or press Enter / click Search
@@ -151,7 +172,8 @@ export default function AllPerks() {
               </label>
               <select
                 className="input"
-                
+                value={merchantFilter}
+                onChange={e => setMerchantFilter(e.target.value)}
               >
                 <option value="">All Merchants</option>
                 
@@ -217,7 +239,7 @@ export default function AllPerks() {
           
           <Link
             key={perk._id}
-           
+            to={`/perks/${perk._id}`}
             className="card hover:shadow-lg transition-shadow cursor-pointer"
           >
             {/* Perk Title */}
